@@ -1,8 +1,15 @@
-// Entry for make.fun Boost X bounty round boost-x-daily-20261214-2000. Copies POSTS.json to output for grader.
-import { copyFileSync, mkdirSync } from "node:fs";
+// Boost X entry: publish the quote-post list for grading.
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-const botDir = process.env.MAKEFUN_BOT_DIR ?? "/bot";
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outputDir, { recursive: true });
-copyFileSync(join(botDir, "POSTS.json"), join(outputDir, "POSTS.json"));
-console.log("POSTS.json copied to", outputDir);
+
+const sourceDir = process.env.MAKEFUN_BOT_DIR ?? "/bot";
+const targetDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const manifest = join(sourceDir, "POSTS.json");
+
+if (!existsSync(manifest)) {
+  throw new Error(`Missing POSTS.json in ${sourceDir}`);
+}
+
+mkdirSync(targetDir, { recursive: true });
+copyFileSync(manifest, join(targetDir, "POSTS.json"));
+console.log(`Done: POSTS.json is ready in ${targetDir}`);
